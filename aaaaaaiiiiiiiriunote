@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 8px; background: transparent; color: #333; }
+  .item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; text-decoration: none; color: inherit; align-items: center; }
+  .item:hover { opacity: 0.7; }
+  .thumb { width: 100px; height: 56px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #f0f0f0; }
+  .title { font-size: 14px; font-weight: bold; line-height: 1.4; margin: 0 0 4px; }
+  .date { font-size: 11px; color: #888; }
+</style>
+</head>
+<body>
+<div id="feed">読み込み中...</div>
+<script>
+  const rssUrl = 'https://note.com/aaaaaaiiiiiiiriu/rss';
+  const apiUrl = `https://rss2json.com{encodeURIComponent(rssUrl)}`;
+
+  fetch(apiUrl)
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById('feed');
+      if (data.status !== 'ok') { container.textContent = '記事を取得できませんでした'; return; }
+      container.innerHTML = data.items.slice(0, 5).map(item => `
+        <a class="item" href="${item.link}" target="_blank" rel="noopener">
+          <img class="thumb" src="${item.thumbnail || ''}" onerror="this.style.display='none'">
+          <div>
+            <p class="title">${item.title}</p>
+            <span class="date">${item.pubDate.slice(0, 10)}</span>
+          </div>
+        </a>
+      `).join('');
+    });
+</script>
+</body>
+</html>
